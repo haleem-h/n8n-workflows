@@ -1,0 +1,349 @@
+{
+  "name": "lead tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a99d2eda-7475-4ebd-a8f8-4476d43246c2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -576,
+        -128
+      ],
+      "id": "ce25a2d0-29ae-4e70-affe-79cb5dea9726",
+      "name": "Webhook",
+      "webhookId": "a99d2eda-7475-4ebd-a8f8-4476d43246c2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f31e48a8-1ac5-4091-afdb-f9e8d27e712d",
+              "name": "name",
+              "value": "={{$json.body.name}}",
+              "type": "string"
+            },
+            {
+              "id": "437f8a3a-f0ee-4d6f-96bf-2466db6fe820",
+              "name": "email",
+              "value": "={{$json.body.email}}",
+              "type": "string"
+            },
+            {
+              "id": "7982cf51-1fdc-447c-bc0a-d473911b8729",
+              "name": "budget ",
+              "value": "={{$json.body.budget}}",
+              "type": "string"
+            },
+            {
+              "id": "f12f41e9-654a-4227-a485-c233ec5b4550",
+              "name": "service",
+              "value": "={{$json.body.service}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -272,
+        -128
+      ],
+      "id": "7f0c1241-ccde-46b7-9690-44c8b805e118",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c60a46f3-d5be-4fd0-8ecf-2788255a8bd2",
+              "leftValue": "={{ $json['budget '] }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -96,
+        -128
+      ],
+      "id": "e6e8bc6c-822f-4543-9b3b-6a5b3030e961",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TFxwOVUzWu5REi9luhE1JmTlDhEOEbgYvvIR53bQQ7o/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hot leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TFxwOVUzWu5REi9luhE1JmTlDhEOEbgYvvIR53bQQ7o/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Budget": "={{ $json['budget '] }}",
+            "Service": "={{ $json.service }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        128,
+        -272
+      ],
+      "id": "41d52c0d-2286-4ba4-8ce5-3f2c56cb0821",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aL0GaWtdXryJWoNh",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "haleemhaja01@gmail.com",
+        "subject": "=🔥 Hot Lead: {{ $('Edit Fields').item.json.name }}",
+        "message": "=Name: {{ $json.Name }}\nEmail: {{ $json.Email }}\nBudget: {{ $json.Budget }}\nService: {{ $json.Service }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -240
+      ],
+      "id": "f2dc8250-40ba-4599-928e-4bbdc3a8501e",
+      "name": "Send a message",
+      "webhookId": "e1d7a5dd-7562-4893-93ab-898ebd114294",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ecKBuwKhtHhAyHd8",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1TFxwOVUzWu5REi9luhE1JmTlDhEOEbgYvvIR53bQQ7o/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1806244194,
+          "mode": "list",
+          "cachedResultName": "All leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TFxwOVUzWu5REi9luhE1JmTlDhEOEbgYvvIR53bQQ7o/edit#gid=1806244194"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.name }}",
+            "Email": "={{ $json.email }}",
+            "Budget": "={{ $json['budget '] }}",
+            "Service": "={{ $json.service }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        32
+      ],
+      "id": "871098a9-179d-47f7-ae9d-4d089eb4f485",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aL0GaWtdXryJWoNh",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "52321461-7aaf-41db-9ce3-2552c6cdf647",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e4416f5a772f393841e010a1f4b3d93b2036643f1a4ad40e7b5e44d68078eabb"
+  },
+  "id": "ojvdYXLkNo79yQS6",
+  "tags": []
+}
